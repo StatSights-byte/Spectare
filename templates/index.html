@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectāre · Personal Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<div style="position:relative">
+  <button class="mode-toggle" id="modeBtn" onclick="toggleMode()">◑ Dark</button>
+</div>
+
+<div class="app">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+    <div class="logo-text">Spect&#257;re</div>
+    <div class="logo-tagline">Personal Finance</div>
+    <div class="period-wrap">
+      <select class="period-select" id="periodSelect" onchange="onPeriodChange(this.value)">
+        <option value="2026-1">January 2026</option>
+        <option value="2026-2">February 2026</option>
+        <option value="2026-3">March 2026</option>
+        <option value="2026-4" selected>April 2026</option>
+        <option value="2026-5">May 2026</option>
+        <option value="2026-6">June 2026</option>
+        <option value="2026-7">July 2026</option>
+        <option value="2026-8">August 2026</option>
+        <option value="2026-9">September 2026</option>
+        <option value="2026-10">October 2026</option>
+        <option value="2026-11">November 2026</option>
+        <option value="2026-12">December 2026</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ── NAV ── -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('overview',this)">Overview</button>
+    <button class="nav-btn" onclick="showTab('transactions',this)">Transactions</button>
+    <button class="nav-btn" onclick="showTab('goals',this)">Savings Goals</button>
+    <button class="nav-btn" onclick="showTab('caps',this)">Spending Caps</button>
+    <button class="nav-btn" onclick="showTab('stocks',this)">Stocks &amp; Projections</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       OVERVIEW
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section active" id="overview">
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Total Income</div>
+        <div class="metric-value" id="metricIncome">—</div>
+        <div class="metric-sub positive">this month</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Total Expenses</div>
+        <div class="metric-value" id="metricExpenses">—</div>
+        <div class="metric-sub negative">this month</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Net Savings</div>
+        <div class="metric-value" id="metricSavings">—</div>
+        <div class="metric-sub positive" id="metricSavingsRate">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Goals On Track</div>
+        <div class="metric-value" id="metricGoals">—</div>
+        <div class="metric-sub" style="color:var(--ink-light)">of total goals</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Monthly Spending Breakdown</div>
+        <div style="position:relative;height:220px">
+          <canvas id="donut" role="img" aria-label="Donut chart of spending by category"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top Expense Categories</div>
+        <div id="barRows"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Income vs Expenses — Last 6 Months</div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#2D5A3D"></span>Income</span>
+        <span><span class="legend-dot" style="background:#8B3A2A"></span>Expenses</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="lineChart" role="img" aria-label="Income vs expenses line chart"></canvas>
+      </div>
+    </div>
+
+    <div class="export-bar">
+      <span class="export-label">Export this month</span>
+      <button class="export-btn" onclick="exportCSV('summary')">Download Summary CSV</button>
+      <button class="export-btn" onclick="exportCSV('transactions')">Download Transactions CSV</button>
+      <button class="export-btn export-btn-pdf" onclick="exportPDF()">View PDF Report</button>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       TRANSACTIONS
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="transactions">
+
+    <div class="card">
+      <div class="card-title">Add Transaction</div>
+      <div class="input-row">
+        <input type="text"   id="txName" placeholder="Description" />
+        <input type="number" id="txAmt"  placeholder="Amount ($)" min="0" step="0.01" />
+        <select id="txType">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <select id="txCat">
+          <option>Housing</option>
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Salary</option>
+          <option>Other</option>
+        </select>
+        <button class="add-btn" onclick="addTx()">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recent Transactions</div>
+      <div id="txList"><div class="loading">Loading…</div></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SAVINGS GOALS
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="goals">
+
+    <div class="card">
+      <div class="card-title">Add Savings Goal</div>
+      <div class="input-row">
+        <input type="text"   id="goalName"   placeholder="Goal name" />
+        <input type="number" id="goalTarget" placeholder="Target ($)"       min="0" step="1" />
+        <input type="number" id="goalSaved"  placeholder="Saved so far ($)" min="0" step="1" />
+        <button class="add-btn" onclick="addGoal()">Add Goal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Goals</div>
+      <div id="goalList"><div class="loading">Loading…</div></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SPENDING CAPS
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="caps">
+
+    <div class="card">
+      <div class="card-title">Set Monthly Spending Cap</div>
+      <p style="font-size:13px;color:var(--ink-light);font-style:italic;margin-bottom:1rem">
+        Set a monthly budget limit per category. You'll see a warning at 80% and an alert when over the cap.
+      </p>
+      <div class="input-row">
+        <select id="capCategory">
+          <option>Housing</option>
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+        <input type="number" id="capAmount" placeholder="Monthly limit ($)" min="0" step="10" />
+        <button class="add-btn" onclick="setCap()">Set Cap</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">This Month's Spending vs Caps</div>
+      <div id="capsList"><div class="loading">Loading…</div></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       STOCKS & PROJECTIONS
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="stocks">
+
+    <div class="grid2b">
+      <div class="card">
+        <div class="card-title">Market Watchlist</div>
+        <div id="stockList"><div class="loading">Loading market data…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Investment Scenario Analysis</div>
+        <div class="slider-row">
+          <label>Monthly investment</label>
+          <input type="range" min="100" max="2000" step="50" value="500"
+                 id="sMonthly" oninput="updateProjChart()" />
+          <span id="sMonthlyOut">$500</span>
+        </div>
+        <div class="slider-row">
+          <label>Years</label>
+          <input type="range" min="1" max="40" value="20"
+                 id="sYears" oninput="updateProjChart()" />
+          <span id="sYearsOut">20</span>
+        </div>
+        <div class="scenario-grid">
+          <div class="scenario-card">
+            <div class="scenario-label">Conservative · 4%</div>
+            <div class="scenario-val positive" id="sConserv">$183K</div>
+          </div>
+          <div class="scenario-card">
+            <div class="scenario-label">Moderate · 7%</div>
+            <div class="scenario-val" style="color:var(--lapis)" id="sModerate">$262K</div>
+          </div>
+          <div class="scenario-card">
+            <div class="scenario-label">Aggressive · 10%</div>
+            <div class="scenario-val" style="color:var(--gold)" id="sAggress">$380K</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Projected Portfolio Growth</div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#2D5A3D"></span>Conservative 4%</span>
+        <span><span class="legend-dot" style="background:#1A3A5C"></span>Moderate 7%</span>
+        <span><span class="legend-dot" style="background:#B8860B"></span>Aggressive 10%</span>
+      </div>
+      <div style="position:relative;height:220px">
+        <canvas id="projChart" role="img" aria-label="Portfolio projection over time"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /app -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

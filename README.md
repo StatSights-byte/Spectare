@@ -1,5 +1,7 @@
 # Spectāre · Personal Finance App
 
+![Spectāre Dashboard](SpectareREADmE-1.png)
+
 A full-stack personal finance application built with Python (Flask) and vanilla JS.
 
 ---
